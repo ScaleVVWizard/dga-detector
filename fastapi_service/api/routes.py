@@ -43,4 +43,4 @@ async def predict(
     except Exception:
         logger.exception("predict failed for user_id=%s", body.user_id)
         raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, "internal error") from None
-    return PredictResponse(**saved.prediction)  # type: ignore[arg-type]
+    return PredictResponse(**saved.prediction)
