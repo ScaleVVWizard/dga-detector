@@ -25,8 +25,10 @@ class InMemoryPredictionRepository:
 
 
 class FakeModel:
-    def predict(self, features: dict[str, float]) -> tuple[str, float]:
-        return ("dga" if features["entropy"] > 3.0 else "legit", 0.91)
+    def predict(self, features: dict[str, float]) -> tuple[str, float, list[str]]:
+        # Возвращаем три значения, как настоящая модель
+        label = "dga" if features["entropy"] > 3.0 else "legit"
+        return (label, 0.91, ["entropy", "digit_ratio"])
 
 
 @pytest.mark.asyncio
