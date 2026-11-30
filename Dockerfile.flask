@@ -1,0 +1,16 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN pip install --no-cache-dir uv
+
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev
+
+COPY domain ./domain
+COPY flask_app ./flask_app
+
+ENV PYTHONUNBUFFERED=1
+EXPOSE 5000
+
+CMD ["uv", "run", "flask", "--app", "flask_app.web.app:app", "run", "--host", "0.0.0.0", "--port", "5000"]

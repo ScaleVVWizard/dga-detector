@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Batch Check{% endblock %}
+{% block content %}
+<div class="row">
+  <div class="col-md-8">
+    <h1 class="h3 mb-3">Batch Check</h1>
+    <form method="post" enctype="multipart/form-data" class="card p-4 shadow-sm mb-4">
+      {{ form.hidden_tag() }}
+      <div class="mb-3">
+        {{ form.file.label(class="form-label") }}
+        {{ form.file(class="form-control") }}
+        <div class="form-text">Upload a .txt file with one domain per line (max 50).</div>
+        {% for e in form.file.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+      {{ form.submit(class="btn btn-primary") }}
+    </form>
+
+    {% if results %}
+      <h4 class="h5 mb-3">Results ({{ results|length }} domains)</h4>
+      <div class="table-responsive">
+        <table class="table table-striped">
+          <thead>
+            <tr><th>Domain</th><th>Result</th><th>Score</th><th>Why?</th></tr>
+          </thead>
+          <tbody>
+            {% for r in results %}
+              <tr>
+                <td>{{ r.domain }}</td>
+                <td>
+                  <span class="badge {{ 'bg-danger' if r.label == 'dga' else 'bg-success' }}">
+                    {{ r.label }}
+                  </span>
+                </td>
+                <td>{{ r.score }}</td>
+                <td><small class="text-muted">{{ r.top_features | join(', ') if r.top_features else '-' }}</small></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Check domain{% endblock %}
+{% block content %}
+<div class="row">
+  <div class="col-md-7">
+    <h1 class="h3 mb-3">Check a domain</h1>
+    <form method="post" class="card p-4 shadow-sm mb-4">
+      {{ form.hidden_tag() }}
+      <div class="mb-3">
+        {{ form.domain.label(class="form-label") }}
+        {{ form.domain(class="form-control", placeholder="example.com") }}
+        {% for e in form.domain.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+      {{ form.submit(class="btn btn-primary") }}
+    </form>
+    
+    {% if result %}
+      {% set is_dga = result.label == "dga" %}
+      <div class="alert {{ 'alert-danger' if is_dga else 'alert-success' }}">
+        <h4 class="alert-heading mb-1">
+          {{ "Looks like DGA" if is_dga else "Looks legitimate" }}
+        </h4>
+        <p class="mb-0">Score (probability of DGA): <strong>{{ result.score }}</strong></p>
+        <p class="mb-1 small text-muted">Model version: {{ result.model_version }}</p>
+        
+        {% if is_dga and result.top_features %}
+          <hr>
+          <p class="mb-0 small"><strong>Why?</strong> Top suspicious features: 
+            <span class="badge bg-secondary">{{ result.top_features | join(', ') }}</span>
+          </p>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
