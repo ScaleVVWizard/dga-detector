@@ -18,13 +18,13 @@ class PredictionService:
     async def predict(self, user_id: int, domain: str) -> Prediction:
         features = extract_features(domain)
         label, score, top_features = self._model.predict(features)
-        
+
         prediction = Prediction(
             user_id=user_id,
             input_data={"domain": domain, **features},
             prediction={
-                "label": label, 
-                "score": score, 
+                "label": label,
+                "score": score,
                 "model_version": "1.0.0",
                 "top_features": top_features,
             },

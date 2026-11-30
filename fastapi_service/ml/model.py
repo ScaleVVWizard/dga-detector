@@ -11,13 +11,11 @@ from typing import Any
 import joblib
 import numpy as np
 
-from fastapi_service.ml.features import FEATURE_NAMES, extract_features
+from fastapi_service.ml.features import FEATURE_NAMES
 
 logger = logging.getLogger(__name__)
 
-_DEFAULT_MODEL_PATH = os.environ.get(
-    "MODEL_PATH", "fastapi_service/ml/artifacts/dga_model.joblib"
-)
+_DEFAULT_MODEL_PATH = os.environ.get("MODEL_PATH", "fastapi_service/ml/artifacts/dga_model.joblib")
 _DEFAULT_INFO_PATH = os.environ.get(
     "MODEL_INFO_PATH", "fastapi_service/ml/artifacts/model_info.json"
 )
@@ -36,9 +34,7 @@ class DgaModel:
     ) -> DgaModel:
         p = Path(model_path)
         if not p.exists():
-            raise FileNotFoundError(
-                f"model not found at {p}. Run `python -m scripts.train` first."
-            )
+            raise FileNotFoundError(f"model not found at {p}. Run `python -m scripts.train` first.")
         pipeline = joblib.load(p)
         info: dict[str, object] = {
             "name": "dga-detector",
@@ -64,7 +60,7 @@ class DgaModel:
         x = np.array([[features[name] for name in FEATURE_NAMES]], dtype=float)
         proba = float(self._pipeline.predict_proba(x)[0, 1])
         label = "dga" if proba >= 0.5 else "legit"
-        
+
         top_features: list[str] = []
         if label == "dga":
             importances = self._pipeline.named_steps["clf"].feature_importances_
