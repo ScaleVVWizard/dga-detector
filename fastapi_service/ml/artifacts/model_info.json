@@ -1,0 +1,22 @@
+{
+  "name": "dga-detector",
+  "version": "1.0.0",
+  "features": [
+    "domain_length",
+    "label_length",
+    "entropy",
+    "n_digits",
+    "digit_ratio",
+    "n_hyphens",
+    "n_dots",
+    "n_unique_chars",
+    "max_consonant_run",
+    "vowel_ratio",
+    "has_known_word",
+    "label_is_hex"
+  ],
+  "labels": [
+    "legit",
+    "dga"
+  ]
+}
