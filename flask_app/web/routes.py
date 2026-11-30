@@ -9,6 +9,7 @@ import httpx
 from flask import Blueprint, Response, flash, redirect, render_template, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 from flask_login.mixins import UserMixin
+from werkzeug.wrappers import Response as WerkzeugResponse
 
 from flask_app.infrastructure.db.prediction_repo import SqlPredictionRepository
 from flask_app.infrastructure.db.user_repo import SqlUserRepository
@@ -31,6 +32,10 @@ class _FlaskUser(UserMixin):
         return str(self.id)
 
 
+def _error_result(domain: str) -> dict[str, object]:
+    return {"domain": domain, "label": "error", "score": 0, "top_features": []}
+
+
 @bp.get("/")
 def index() -> str:
     stats = {"total": 0, "dga": 0, "legit": 0}
@@ -43,7 +48,7 @@ def index() -> str:
 
 
 @bp.route("/register", methods=["GET", "POST"])
-def register() -> str:
+def register() -> str | WerkzeugResponse:
     form = RegisterForm()
     if form.validate_on_submit():
         service = AuthService(SqlUserRepository())
@@ -58,7 +63,7 @@ def register() -> str:
 
 
 @bp.route("/login", methods=["GET", "POST"])
-def login() -> str:
+def login() -> str | WerkzeugResponse:
     form = LoginForm()
     if form.validate_on_submit():
         service = AuthService(SqlUserRepository())
@@ -73,7 +78,7 @@ def login() -> str:
 
 @bp.post("/logout")
 @login_required
-def logout() -> str:
+def logout() -> WerkzeugResponse:
     logout_user()
     return redirect(url_for("main.index"))
 
@@ -103,12 +108,12 @@ def predict() -> str:
 @login_required
 def batch_predict() -> str:
     form = BatchForm()
-    results = []
+    results: list[dict[str, object]] = []
     if form.validate_on_submit():
         file = form.file.data
         content = file.read().decode("utf-8")
         domains = [line.strip() for line in content.splitlines() if line.strip()][:50]
-        
+
         for domain in domains:
             try:
                 response = httpx.post(
@@ -119,10 +124,11 @@ def batch_predict() -> str:
                 if response.status_code == 200:
                     results.append({"domain": domain, **response.json()})
                 else:
-                    results.append({"domain": domain, "label": "error", "score": 0, "top_features": []})
+                    results.append(_error_result(domain))
             except httpx.HTTPError:
-                results.append({"domain": domain, "label": "error", "score": 0, "top_features": []})
-                
+                logger.exception("ML API request failed for domain=%s", domain)
+                results.append(_error_result(domain))
+
     return render_template("batch.html", form=form, results=results)
 
 
@@ -139,21 +145,23 @@ def history() -> str:
 def export_history() -> Response:
     service = HistoryService(SqlPredictionRepository())
     items = service.list_for_user(int(current_user.get_id()), limit=1000)
-    
+
     output = io.StringIO()
     writer = csv.writer(output)
     writer.writerow(["Domain", "Label", "Score", "Date"])
-    
+
     for item in items:
-        writer.writerow([
-            item.input_data.get("domain", ""),
-            item.prediction.get("label", ""),
-            item.prediction.get("score", ""),
-            item.created_at.strftime("%Y-%m-%d %H:%M:%S")
-        ])
-        
+        writer.writerow(
+            [
+                item.input_data.get("domain", ""),
+                item.prediction.get("label", ""),
+                item.prediction.get("score", ""),
+                item.created_at.strftime("%Y-%m-%d %H:%M:%S"),
+            ]
+        )
+
     return Response(
         output.getvalue(),
         mimetype="text/csv",
-        headers={"Content-disposition": "attachment; filename=my_dga_history.csv"}
+        headers={"Content-disposition": "attachment; filename=my_dga_history.csv"},
     )

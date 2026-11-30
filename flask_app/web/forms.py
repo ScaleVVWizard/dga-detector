@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import re
-
 from flask_wtf import FlaskForm
 from flask_wtf.file import FileAllowed, FileField, FileRequired
 from wtforms import PasswordField, StringField, SubmitField
@@ -21,18 +19,24 @@ class LoginForm(FlaskForm):
 
 
 class PredictForm(FlaskForm):
-    domain = StringField("Domain", validators=[
-        DataRequired(), 
-        Length(1, 253),
-        # Регулярка: должна быть хотя бы одна буква и хотя бы одна точка
-        Regexp(r"^(?=.*[a-zA-Z])(?=.*\.).+$", message="Please enter a valid domain (e.g., example.com)")
-    ])
+    domain = StringField(
+        "Domain",
+        validators=[
+            DataRequired(),
+            Length(1, 253),
+            # Регулярка: должна быть хотя бы одна буква и хотя бы одна точка
+            Regexp(
+                r"^(?=.*[a-zA-Z])(?=.*\.).+$",
+                message="Please enter a valid domain (e.g., example.com)",
+            ),
+        ],
+    )
     submit = SubmitField("Check")
 
 
 class BatchForm(FlaskForm):
-    file = FileField("TXT file with domains", validators=[
-        FileRequired(),
-        FileAllowed(["txt"], "Only .txt files are allowed!")
-    ])
+    file = FileField(
+        "TXT file with domains",
+        validators=[FileRequired(), FileAllowed(["txt"], "Only .txt files are allowed!")],
+    )
     submit = SubmitField("Upload & Check")
